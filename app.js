@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabaseClient.js";
 
 const start = new Date(2026, 11, 16, 21, 0, 0);
-const ALLOWED_UPLOAD_EMAILS = ["tayrondrankiewicz0905@gmail.com", "henrikeschluer0512@gmail.com"];
+const ALLOWED_UPLOAD_EMAILS = ["tayrondrankiewicz0905@gmail.com", "isabell@gmail.com"];
 const $ = (id) => document.getElementById(id);
 const configured = !SUPABASE_URL.includes("DEIN-PROJEKT") && !SUPABASE_PUBLISHABLE_KEY.includes("DEIN_");
 const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
