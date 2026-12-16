@@ -42,3 +42,14 @@
   .gallery-grid { gap: 8px; }
   .photo-title { font-size: 11px; padding: 20px 9px 9px; }
 }
+
+
+/* Keep all seven counter tiles in a compact two-row mobile grid. */
+@media (max-width: 760px) {
+  .counter-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .counter-grid .seconds-card {
+    grid-column: auto;
+  }
+}
