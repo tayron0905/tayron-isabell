@@ -1,13 +1,13 @@
-# Tayron + Henrike ❤️
+# Tayron + Isabell ❤️
 
 Eine romantische, responsive Erinnerungswebsite mit zwei Bereichen: **Unsere Beziehung** und **Unsere schönen Momente**.
 
 ## Enthalten
 
 - Bordeaux-/Kirschrot-Design, dezente Animationen und mobile Navigation
-- Beziehungszähler ab **04.12.2026, 00:00 Uhr** mit Jahren, Monaten, Wochen, Tagen, Stunden, Minuten und Sekunden
+- Beziehungszähler ab **16.12.2026, 21:00 Uhr** mit Jahren, Monaten, Wochen, Tagen, Stunden, Minuten und Sekunden
 - Private Fotogalerie mit Mehrfach-Upload und vergrößerter Bildansicht
-- Supabase Auth (E-Mail-Anmeldelink), Database und privater Storage-Bucket
+- Supabase Auth (E-Mail-/Passwort-Anmeldung), Database und privater Storage-Bucket
 - Keine geheimen Service-Role-Schlüssel im Browser
 
 ## 1. Supabase vorbereiten
