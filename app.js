@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabaseClient.js";
 
-const start = new Date(2026, 11, 4, 0, 0, 0);
+const start = new Date(2026, 11, 16, 21, 0, 0);
 const ALLOWED_UPLOAD_EMAILS = ["tayrondrankiewicz0905@gmail.com", "henrikeschluer0512@gmail.com"];
 const $ = (id) => document.getElementById(id);
 const configured = !SUPABASE_URL.includes("DEIN-PROJEKT") && !SUPABASE_PUBLISHABLE_KEY.includes("DEIN_");
@@ -56,7 +56,7 @@ function updateUploadAccess(){
   const allowed=canUpload() && !!supabase;
   $("photo-input").disabled=!allowed;
   $("upload-label").classList.toggle("disabled",!allowed);
-  $("upload-label").querySelector("span").textContent=allowed?"Fotos auswählen":(currentUser?"Nur Tayron und Henrike dürfen Fotos hochladen":"Zum Hochladen anmelden");
+  $("upload-label").querySelector("span").textContent=allowed?"Fotos auswählen":(currentUser?"Nur Tayron und Isabell dürfen Fotos hochladen":"Zum Hochladen anmelden");
 }
 async function requestPasswordLogin(){
   if(!supabase){setAuthStatus("Der private Zugang ist noch nicht eingerichtet.");return;}
@@ -136,10 +136,10 @@ $("photo-input").addEventListener("change",async e=>{
 async function init(){
   if(!configured){setAuthStatus("Supabase ist noch nicht eingerichtet. Trage URL und Publishable Key in supabaseClient.js ein.");updateUploadAccess();return;}
   const {data:{session}}=await supabase.auth.getSession();currentUser=session?.user||null;
-  supabase.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateUploadAccess();if(currentUser){setAuthStatus("Angemeldet als "+currentUser.email);}else{setAuthStatus("Alle können die Erinnerungen ansehen. Zum Hochladen müssen Tayron oder Henrike angemeldet sein.");}});
+  supabase.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateUploadAccess();if(currentUser){setAuthStatus("Angemeldet als "+currentUser.email);}else{setAuthStatus("Alle können die Erinnerungen ansehen. Zum Hochladen müssen Tayron oder Isabell angemeldet sein.");}});
   updateUploadAccess();
   if(currentUser){setAuthStatus("Angemeldet als "+currentUser.email);}
-  else{setAuthStatus("Alle können die Erinnerungen ansehen. Zum Hochladen müssen Tayron oder Henrike angemeldet sein.");}
+  else{setAuthStatus("Alle können die Erinnerungen ansehen. Zum Hochladen müssen Tayron oder Isabell angemeldet sein.");}
   await loadPhotos();
 }
 init();
