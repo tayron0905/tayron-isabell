@@ -56,7 +56,7 @@ function updateUploadAccess(){
   const allowed=canUpload() && !!supabase;
   $("photo-input").disabled=!allowed;
   $("upload-label").classList.toggle("disabled",!allowed);
-  $("upload-label").querySelector("span").textContent=allowed?"Fotos auswählen":(currentUser?"Nur Tayron und Isabell dürfen Fotos hochladen":"Zum Hochladen anmelden");
+  $("upload-label").querySelector("span").textContent=allowed?"Fotos und Videos auswählen":(currentUser?"Nur Tayron und Isabell dürfen Fotos hochladen":"Zum Hochladen anmelden");
 }
 async function requestPasswordLogin(){
   if(!supabase){setAuthStatus("Der private Zugang ist noch nicht eingerichtet.");return;}
@@ -88,20 +88,23 @@ async function loadPhotos(){
     const {data:file}=supabase.storage.from("couple-memories").getPublicUrl(item.storage_path);
     const photoUrl=file.publicUrl;
     const card=document.createElement("div");card.className="photo-card";
-    const img=document.createElement("img");img.src=photoUrl;img.alt=item.title||"Gemeinsame Erinnerung";img.loading="lazy";
+    const isVideo=/\\.mp4$/i.test(item.storage_path);
+    let media;
+    if(isVideo){media=document.createElement("video");media.className="video-preview";media.src=photoUrl;media.muted=true;media.playsInline=true;media.preload="metadata";media.setAttribute("aria-label",item.title||"Gemeinsames Video");}
+    else{media=document.createElement("img");media.src=photoUrl;media.alt=item.title||"Gemeinsame Erinnerung";media.loading="lazy";}
     const caption=document.createElement("span");caption.className="photo-title";caption.textContent=item.title||new Date(item.created_at).toLocaleDateString("de-DE");
-    card.append(img,caption);card.addEventListener("click",()=>openLightbox(photoUrl));
+    card.append(media,caption);card.addEventListener("click",()=>openLightbox(photoUrl,isVideo));
     if(canUpload()){
-      const deleteButton=document.createElement("button");deleteButton.type="button";deleteButton.className="photo-delete";deleteButton.textContent="🗑 Foto löschen";deleteButton.setAttribute("aria-label","Foto löschen");
+      const deleteButton=document.createElement("button");deleteButton.type="button";deleteButton.className="photo-delete";deleteButton.textContent="🗑 Löschen";deleteButton.setAttribute("aria-label","Erinnerung löschen");
       deleteButton.addEventListener("click",async event=>{
         event.stopPropagation();
-        if(!confirm("Möchtest du dieses Foto wirklich dauerhaft löschen?"))return;
+        if(!confirm("Möchtest du diese Erinnerung wirklich dauerhaft löschen?"))return;
         deleteButton.disabled=true;deleteButton.textContent="Wird gelöscht …";
         const {error:dbError}=await supabase.from("memories").delete().eq("id",item.id);
         if(dbError){setAuthStatus("Foto konnte nicht gelöscht werden: "+dbError.message);deleteButton.disabled=false;deleteButton.textContent="🗑 Foto löschen";return;}
         const {error:storageError}=await supabase.storage.from("couple-memories").remove([item.storage_path]);
         if(storageError){setAuthStatus("Foto-Eintrag gelöscht, aber die Datei konnte nicht entfernt werden: "+storageError.message);}
-        else{toast("Foto wurde gelöscht ♥");}
+        else{toast("Erinnerung wurde gelöscht ♥");}
         await loadPhotos();
       });
       card.append(deleteButton);
@@ -109,8 +112,13 @@ async function loadPhotos(){
     gallery.append(card);
   }
 }
-function openLightbox(url){$("lightbox-image").src=url;$("lightbox").classList.add("open");$("lightbox").setAttribute("aria-hidden","false");}
-function closeLightbox(){$("lightbox").classList.remove("open");$("lightbox").setAttribute("aria-hidden","true");$("lightbox-image").src="";}
+function openLightbox(url,isVideo=false){
+  const image=$("lightbox-image"),video=$("lightbox-video");
+  if(isVideo){image.hidden=true;video.hidden=false;video.src=url;video.currentTime=0;video.play().catch(()=>{});}
+  else{video.pause();video.removeAttribute("src");video.load();video.hidden=true;image.hidden=false;image.src=url;}
+  $("lightbox").classList.add("open");$("lightbox").setAttribute("aria-hidden","false");
+}
+function closeLightbox(){const video=$("lightbox-video");video.pause();video.removeAttribute("src");video.load();$("lightbox").classList.remove("open");$("lightbox").setAttribute("aria-hidden","true");$("lightbox-image").src="";}
 $("lightbox-close").addEventListener("click",closeLightbox);
 $("lightbox").addEventListener("click",e=>{if(e.target===$("lightbox"))closeLightbox();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLightbox();});
@@ -119,7 +127,9 @@ $("photo-input").addEventListener("change",async e=>{
   const files=[...e.target.files];if(!files.length||!supabase||!canUpload())return;
   let uploaded=0;const errors=[];
   for(const file of files){
-    if(!file.type.startsWith("image/")){errors.push(file.name+": keine Bilddatei");continue;}
+    const isVideo=file.type==="video/mp4"||/\\.mp4$/i.test(file.name);
+    const isImage=file.type.startsWith("image/");
+    if(!isImage&&!isVideo){errors.push(file.name+": nur Bilder und MP4-Videos sind erlaubt");continue;}
     const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
     const path=currentUser.id+"/"+crypto.randomUUID()+"-"+safeName;
     const {error:uploadError}=await supabase.storage.from("couple-memories").upload(path,file,{contentType:file.type,upsert:false});
@@ -129,9 +139,9 @@ $("photo-input").addEventListener("change",async e=>{
     uploaded++;
   }
   e.target.value="";await loadPhotos();
-  if(errors.length){setAuthStatus((uploaded?uploaded+" Foto(s) gespeichert. ":"")+"Fehler: "+errors.join(" | "));toast(uploaded?uploaded+" Foto(s) gespeichert – einige Uploads sind fehlgeschlagen":"Upload fehlgeschlagen – Details stehen oben");}
-  else if(uploaded){toast(uploaded+" Foto(s) wurden gespeichert ♥");}
-  else{toast("Keine Bilddatei ausgewählt");}
+  if(errors.length){setAuthStatus((uploaded?uploaded+" Datei(en) gespeichert. ":"")+"Fehler: "+errors.join(" | "));toast(uploaded?uploaded+" Datei(en) gespeichert – einige Uploads sind fehlgeschlagen":"Upload fehlgeschlagen – Details stehen oben");}
+  else if(uploaded){toast(uploaded+" Datei(en) wurden gespeichert ♥");}
+  else{toast("Keine unterstützte Datei ausgewählt");}
 });
 async function init(){
   if(!configured){setAuthStatus("Supabase ist noch nicht eingerichtet. Trage URL und Publishable Key in supabaseClient.js ein.");updateUploadAccess();return;}
