@@ -88,7 +88,7 @@ async function loadPhotos(){
     const {data:file}=supabase.storage.from("couple-memories").getPublicUrl(item.storage_path);
     const photoUrl=file.publicUrl;
     const card=document.createElement("div");card.className="photo-card";
-    const isVideo=/\\.mp4$/i.test(item.storage_path);
+    const isVideo=/\.mp4$/i.test(item.storage_path);
     let media;
     if(isVideo){media=document.createElement("video");media.className="video-preview";media.src=photoUrl;media.muted=true;media.playsInline=true;media.preload="metadata";media.setAttribute("aria-label",item.title||"Gemeinsames Video");}
     else{media=document.createElement("img");media.src=photoUrl;media.alt=item.title||"Gemeinsame Erinnerung";media.loading="lazy";}
@@ -127,7 +127,7 @@ $("photo-input").addEventListener("change",async e=>{
   const files=[...e.target.files];if(!files.length||!supabase||!canUpload())return;
   let uploaded=0;const errors=[];
   for(const file of files){
-    const isVideo=file.type==="video/mp4"||/\\.mp4$/i.test(file.name);
+    const isVideo=file.type==="video/mp4"||/\.mp4$/i.test(file.name);
     const isImage=file.type.startsWith("image/");
     if(!isImage&&!isVideo){errors.push(file.name+": nur Bilder und MP4-Videos sind erlaubt");continue;}
     const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
