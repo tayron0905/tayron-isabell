@@ -105,3 +105,5 @@
 /* Very discreet private access trigger in the gallery footer. */
 .secret-access{border:0;background:transparent;color:#9b7a85;opacity:.3;padding:0 3px;margin-left:4px;font:inherit;font-size:18px;line-height:1;cursor:pointer;vertical-align:middle;transition:opacity .2s}.secret-access:hover,.secret-access:focus-visible{opacity:.85;outline:none}
 [hidden]{display:none!important}
+
+.logout-button{display:block;margin:10px 0 0 auto;min-height:38px}
