@@ -93,8 +93,9 @@ async function loadPhotos(){
     if(isVideo){media=document.createElement("video");media.className="video-preview";media.src=photoUrl;media.muted=true;media.playsInline=true;media.preload="metadata";media.setAttribute("aria-label",item.title||"Gemeinsames Video");}
     else{media=document.createElement("img");media.src=photoUrl;media.alt=item.title||"Gemeinsame Erinnerung";media.loading="lazy";}
     const caption=document.createElement("span");caption.className="photo-title";
-    const fileBase=item.storage_path.split("/").pop().replace(/^[^-]+-[^-]+-/, "").replace(/\.[^.]+$/, "");
-    const savedTitle=(item.title && item.title !== fileBase && item.title !== fileBase.replace(/-/g," ")) ? item.title : "";
+    const fileBase=item.storage_path.split("/").pop().slice(37).replace(/\.[^.]+$/, "");
+    const normalizedTitle=(item.title||"").replace(/[^a-zA-Z0-9._-]/g,"-");
+    const savedTitle=(item.title && normalizedTitle !== fileBase) ? item.title : "";
     caption.textContent=savedTitle || new Date(item.created_at).toLocaleDateString("de-DE");
     card.append(media,caption);card.addEventListener("click",()=>openLightbox(photoUrl,isVideo));
     if(canUpload()){
