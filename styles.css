@@ -53,3 +53,50 @@
     grid-column: auto;
   }
 }
+
+
+/* Private caption editor shown only to the signed-in couple. */
+.photo-card:has(.photo-caption-editor) .photo-title { bottom: 58px; }
+.photo-caption-editor {
+  position: absolute;
+  z-index: 3;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: 5px;
+  padding: 6px;
+  border: 1px solid #ffffff35;
+  border-radius: 9px;
+  background: #10060beF;
+}
+.photo-caption-editor input {
+  min-width: 0;
+  width: 100%;
+  flex: 1;
+  border: 1px solid #ffffff35;
+  border-radius: 6px;
+  padding: 7px 8px;
+  background: #1b0b13;
+  color: #fff4f6;
+  font: 12px "DM Sans", sans-serif;
+  outline: none;
+}
+.photo-caption-editor input:focus { border-color: #f08aa1; }
+.photo-caption-save {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 6px;
+  padding: 7px 9px;
+  background: #76213b;
+  color: white;
+  font: 600 11px "DM Sans", sans-serif;
+  cursor: pointer;
+}
+.photo-caption-save:disabled { opacity: .6; cursor: wait; }
+@media (max-width: 420px) {
+  .photo-caption-editor { left: 5px; right: 5px; bottom: 5px; gap: 4px; padding: 5px; }
+  .photo-caption-editor input { padding: 7px 5px; font-size: 16px; }
+  .photo-caption-save { padding: 7px 6px; font-size: 10px; }
+  .photo-card:has(.photo-caption-editor) .photo-title { bottom: 58px; }
+}
