@@ -8,6 +8,7 @@ const configured = !SUPABASE_URL.includes("DEIN-PROJEKT") && !SUPABASE_PUBLISHAB
 const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
 let currentUser = null;
 let photoUrls = [];
+let loginPanelOpen = false;
 
 function canUpload() {
   return !!currentUser && ALLOWED_UPLOAD_EMAILS.includes((currentUser.email || "").toLowerCase());
@@ -54,9 +55,14 @@ function toast(message) {
 function setAuthStatus(message){$("auth-status").textContent=message;}
 function updateUploadAccess(){
   const allowed=canUpload() && !!supabase;
+  $("upload-panel").hidden=!(allowed || loginPanelOpen);
+  $("auth-row").hidden=allowed;
+  $("auth-status").hidden=false;
+  $("upload-label").hidden=!allowed;
+  $("upload-hint").hidden=!allowed;
   $("photo-input").disabled=!allowed;
   $("upload-label").classList.toggle("disabled",!allowed);
-  $("upload-label").querySelector("span").textContent=allowed?"Fotos und Videos auswählen":(currentUser?"Nur Tayron und Isabell dürfen Fotos hochladen":"Zum Hochladen anmelden");
+  $("upload-label").querySelector("span").textContent="Fotos und Videos auswählen";
 }
 async function requestPasswordLogin(){
   if(!supabase){setAuthStatus("Der private Zugang ist noch nicht eingerichtet.");return;}
@@ -75,6 +81,12 @@ async function requestPasswordLogin(){
   setAuthStatus("Erfolgreich angemeldet. Ihr könnt jetzt Fotos hochladen ♥");
   await loadPhotos();
 }
+$("secret-access").addEventListener("click",()=>{
+  if(canUpload()) return;
+  loginPanelOpen=!loginPanelOpen;
+  updateUploadAccess();
+  if(loginPanelOpen) $("email").focus();
+});
 $("password-confirm").addEventListener("click",requestPasswordLogin);
 $("password").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();requestPasswordLogin();}});
 async function loadPhotos(){
@@ -82,7 +94,7 @@ async function loadPhotos(){
   const {data,error}=await supabase.from("memories").select("id,storage_path,title,created_at").order("created_at",{ascending:false});
   if(error){$("gallery").innerHTML='<div class="empty-state"><h3>Erinnerungen konnten nicht geladen werden</h3><p>Bitte später erneut versuchen.</p></div>';$("photo-count").textContent="Nicht verfügbar";return;}
   const gallery=$("gallery"); gallery.innerHTML="";
-  if(!data?.length){gallery.innerHTML='<div class="empty-state"><span class="empty-heart">♡</span><h3>Hier beginnt unsere Bildergeschichte</h3><p>Lade eure ersten gemeinsamen Erinnerungen hoch.</p></div>';$("photo-count").textContent="0 Erinnerungen";return;}
+  if(!data?.length){gallery.innerHTML='<div class="empty-state"><span class="empty-heart">♡</span><h3>Hier beginnt unsere Bildergeschichte</h3><p>Unsere gemeinsamen Erinnerungen erscheinen hier.</p></div>';$("photo-count").textContent="0 Erinnerungen";return;}
   $("photo-count").textContent=data.length+(data.length===1?" Erinnerung":" Erinnerungen");
   for(const item of data){
     const {data:file}=supabase.storage.from("couple-memories").getPublicUrl(item.storage_path);
