@@ -92,9 +92,27 @@ async function loadPhotos(){
     let media;
     if(isVideo){media=document.createElement("video");media.className="video-preview";media.src=photoUrl;media.muted=true;media.playsInline=true;media.preload="metadata";media.setAttribute("aria-label",item.title||"Gemeinsames Video");}
     else{media=document.createElement("img");media.src=photoUrl;media.alt=item.title||"Gemeinsame Erinnerung";media.loading="lazy";}
-    const caption=document.createElement("span");caption.className="photo-title";caption.textContent=item.title||new Date(item.created_at).toLocaleDateString("de-DE");
+    const caption=document.createElement("span");caption.className="photo-title";
+    const fileBase=item.storage_path.split("/").pop().replace(/^[^-]+-[^-]+-/, "").replace(/\.[^.]+$/, "");
+    const savedTitle=(item.title && item.title !== fileBase && item.title !== fileBase.replace(/-/g," ")) ? item.title : "";
+    caption.textContent=savedTitle || new Date(item.created_at).toLocaleDateString("de-DE");
     card.append(media,caption);card.addEventListener("click",()=>openLightbox(photoUrl,isVideo));
     if(canUpload()){
+      const editBox=document.createElement("div");editBox.className="photo-caption-editor";
+      const captionInput=document.createElement("input");captionInput.type="text";captionInput.maxLength=160;captionInput.placeholder="Kurze Beschreibung hinzufügen …";captionInput.value=savedTitle;captionInput.setAttribute("aria-label","Beschreibung für diese Erinnerung");
+      const saveCaption=document.createElement("button");saveCaption.type="button";saveCaption.className="photo-caption-save";saveCaption.textContent="Text speichern";
+      editBox.append(captionInput,saveCaption);card.append(editBox);
+      editBox.addEventListener("click",event=>event.stopPropagation());
+      captionInput.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();saveCaption.click();}});
+      saveCaption.addEventListener("click",async event=>{
+        event.stopPropagation();
+        const value=captionInput.value.trim();
+        if(!value){toast("Bitte gib eine kurze Beschreibung ein.");captionInput.focus();return;}
+        saveCaption.disabled=true;saveCaption.textContent="Speichert …";
+        const {error}=await supabase.from("memories").update({title:value}).eq("id",item.id);
+        if(error){setAuthStatus("Beschreibung konnte nicht gespeichert werden: "+error.message);saveCaption.disabled=false;saveCaption.textContent="Text speichern";return;}
+        toast("Beschreibung gespeichert ♥");await loadPhotos();
+      });
       const deleteButton=document.createElement("button");deleteButton.type="button";deleteButton.className="photo-delete";deleteButton.textContent="🗑 Löschen";deleteButton.setAttribute("aria-label","Erinnerung löschen");
       deleteButton.addEventListener("click",async event=>{
         event.stopPropagation();
