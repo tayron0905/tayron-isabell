@@ -57,6 +57,7 @@ function updateUploadAccess(){
   const allowed=canUpload() && !!supabase;
   $("upload-panel").hidden=!(allowed || loginPanelOpen);
   $("auth-row").hidden=allowed;
+  $("logout-button").hidden=!allowed;
   $("auth-status").hidden=false;
   $("upload-label").hidden=!allowed;
   $("upload-hint").hidden=!allowed;
@@ -88,6 +89,18 @@ $("secret-access").addEventListener("click",()=>{
   if(loginPanelOpen) $("email").focus();
 });
 $("password-confirm").addEventListener("click",requestPasswordLogin);
+$("logout-button").addEventListener("click",async()=>{
+  if(!supabase) return;
+  $("logout-button").disabled=true;
+  $("logout-button").textContent="Wird abgemeldet …";
+  const {error}=await supabase.auth.signOut();
+  if(error){setAuthStatus("Abmeldung fehlgeschlagen: "+error.message);$("logout-button").disabled=false;$("logout-button").textContent="Abmelden";return;}
+  currentUser=null;loginPanelOpen=false;updateUploadAccess();
+  $("password").value="";
+  $("logout-button").disabled=false;$("logout-button").textContent="Abmelden";
+  setAuthStatus("Du wurdest abgemeldet.");
+  await loadPhotos();
+});
 $("password").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();requestPasswordLogin();}});
 async function loadPhotos(){
   if(!supabase)return;
