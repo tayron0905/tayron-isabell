@@ -1,0 +1,28 @@
+name: Keep Tayron and Isabell Supabase active
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Four small read-only requests per day (UTC).
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send a read-only request to Supabase
+        env:
+          SUPABASE_URL: https://pokjwwlwpddafaxohqmj.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_pMCrhJC2H-zO6d_WgsYM8A_q1Su-2Tc
+        run: |
+          curl --fail --silent --show-error \
+            --retry 2 --retry-delay 5 \
+            --output /dev/null \
+            --write-out "Supabase response: HTTP %{http_code}\n" \
+            --header "apikey: ${SUPABASE_PUBLISHABLE_KEY}" \
+            "${SUPABASE_URL}/rest/v1/memories?select=id&limit=1"
